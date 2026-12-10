@@ -45,6 +45,20 @@ Pass if the returned passages come from the supplied material. Empty results wit
 
 App skills load through the `huf_skills` hook and the sync in `huf/ai/skills/hooks.py` (see `references/platform-surfaces.md`, skills section). The doctype is **Skill**; writing it is System Manager only. Importing skills from git, a registry or a common destination (`huf/ai/skills/api.py`) fetches third-party instructions over the network: treat as untrusted and do it only when the owner asks.
 
+### 4.1 MCP-hosted and file-installed skills
+
+Skills reach an agent from three kinds of source. Keep them separate.
+
+- **File-installed.** A coding agent reads skills from its skills folder on disk (`install.sh` in this repo). An app ships skills at the repo root, `apps/<myapp>/skills/<name>/SKILL.md`, for Frappe Flow (`execute-target1.md` step 4). Nothing is fetched at runtime, and the app's `huf_skills` hook is what makes Huf load the same file.
+- **MCP-hosted.** An MCP server can publish skills as `skill://` resources (SEP-2640). Figma does this, for example `skill://figma/figma-use/SKILL.md`. The harness reads them from the server, so there is nothing to install. `install.sh` does not touch them.
+- **Huf imports MCP skills [pending: PR].** A Huf site can import skills from a connected MCP server. Imports arrive as **Draft**, untrusted and origin-labelled. An admin activates them. They are never injected into the prompt. The agent loads one on demand, and the load shows its origin label.
+- **Huf serves its own skills over MCP [planned]** (FU1: `skills/list`, `skills/get`, `resources/read`). Not available today.
+
+Rules that follow:
+
+- Names resolve per origin. A harness that has both a file-installed and an MCP-served `huf-app-builder` should prefer the file-installed copy only when it matches the site's build version.
+- Never copy an MCP-origin skill into a file install or an app repo as if the owner wrote it. Huf does not re-publish MCP-origin skills.
+
 ## 5. Prompt versions
 
 Agent Prompt is versioned. The whitelisted functions in `huf/ai/prompt_api.py`:

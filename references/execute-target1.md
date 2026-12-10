@@ -92,7 +92,7 @@ Before writing any files:
      anything that identifies the builder's own org, private docs, or credentials before writing
      the file — that content must not ship inside an installable app.
 
-4. **Agent skills (optional)** — Also ship any skills the app wants agents to use at `apps/<myapp>/<myapp>/skills/<name>/SKILL.md`, separate from the `huf/` seed directory. Use spec-valid frontmatter: `name` in lowercase-hyphen form (`^[a-z0-9]+(-[a-z0-9]+)*$`, at most 64 characters, matching the folder name), a required `description` of 1024 characters or fewer, and string-only `metadata` values. Frappe v16's MCP server lists skills from this location, and Huf's skill importer applies the same rules.
+4. **Agent skills (optional)** — Ship any skills the app wants agents to use at the **repo root**, `apps/<myapp>/skills/<name>/SKILL.md` (the app package folder is not part of this path), separate from the `huf/` seed directory. Frappe Flow's Flow Skill sync lists them from that folder (`flow_skill.py`: `frappe.get_app_source_path(app, "skills")`); Frappe's MCP server serves tools only and does not list skills. Huf does not scan `<myapp>/skills`. It loads app skills only through the `huf_skills` hook in the app's `hooks.py`, so point that hook at the same `SKILL.md` and one file serves both. Use spec-valid frontmatter: `name` in lowercase-hyphen form (`^[a-z0-9]+(-[a-z0-9]+)*$`, at most 64 characters, matching the folder name), a required `description` of 1024 characters or fewer, and string-only `metadata` values. Huf's skill importer applies the same rules. Verified against Frappe v16 source; re-check on the target bench.
 
 ### Sync with HUF
 

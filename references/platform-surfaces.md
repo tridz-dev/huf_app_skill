@@ -21,7 +21,7 @@ Facts below were read from code and docs, not all executed. Re-verify against th
 | Run status/result | whitelisted status method **[available]** | `GET /runs/{id}` (needs `conversations:read`) **[available]** | no `runs:read` scope yet **[planned]** |
 | Conversations | session **[available]** | `conversations:read/write` **[available]**, owner-only | |
 | Triggers/automations | seed `huf/triggers/*.json` **[available]**; automation API whitelisted | none **[planned]** | |
-| Skills | `huf_skills` hook **[available]** | list only, none today **[planned]** | |
+| Skills | `huf_skills` hook **[available]** | `GET /catalogue/skills`, `skills:read` **[available]** (list only) | MCP-hosted skills: see §2.3 and `knowledge-and-skills.md` §4.1 |
 | Data tables | `exposed_tables`, `set_table_agent_access` **[available]** | none **[planned]** (`tables:*` planned) | |
 | Knowledge | seed `huf/knowledge/*.json`; `knowledge_search` **[available]** | none **[planned]** | |
 | Flows | whitelisted `run_flow` etc. **[available]** | none **[planned]** | |
@@ -71,8 +71,8 @@ curl -s -H "X-Huf-Api-Key: $HUF_API_KEY" "$HUF_URL/huf/api/v1/runs/<response_id>
 huf_skills = [{"skill_name": "workspace_ops",
                "function_path": "myapp.skills.workspace_ops.manifest"}]
 ```
-`manifest()` returns the skill definition (name, title, instructions, tools, and so on). Skills are marked `source_type: App Provided`.
-- **External**: read-only listing is **[planned]** (`skills:read`). Never expose import-from-git to keys.
+`manifest()` returns the skill definition (name, title, instructions, tools, and so on). Skills are marked `source_type: App Provided`. A file-based skill for coding agents, or for Frappe Flow at `apps/<myapp>/skills/<name>/SKILL.md`, is a different thing: see `references/execute-target1.md` step 4 and `references/knowledge-and-skills.md` §4.1.
+- **External**: read-only listing `GET /catalogue/skills` with `skills:read` **[available]** (`huf/api/v1/registry.py:345`). Never expose import-from-git to keys.
 - **Gotchas**: a skill has no standalone invoke; it works only through an agent that has it attached. Re-sync on migrate overwrites manual edits to provider-owned skills.
 
 ### 2.4 Data tables (`exposed_tables`, `set_table_agent_access`)
