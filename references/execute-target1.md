@@ -92,7 +92,23 @@ Before writing any files:
      anything that identifies the builder's own org, private docs, or credentials before writing
      the file — that content must not ship inside an installable app.
 
-4. **Agent skills (optional)** — Ship any skills the app wants agents to use at the **repo root**, `apps/<myapp>/skills/<name>/SKILL.md` (the app package folder is not part of this path), separate from the `huf/` seed directory. Frappe Flow's Flow Skill sync lists them from that folder (`flow_skill.py`: `frappe.get_app_source_path(app, "skills")`); Frappe's MCP server serves tools only and does not list skills. Huf does not scan `<myapp>/skills`. It loads app skills only through the `huf_skills` hook in the app's `hooks.py`, so point that hook at the same `SKILL.md` and one file serves both. Use spec-valid frontmatter: `name` in lowercase-hyphen form (`^[a-z0-9]+(-[a-z0-9]+)*$`, at most 64 characters, matching the folder name), a required `description` of 1024 characters or fewer, and string-only `metadata` values. Huf's skill importer applies the same rules. Verified against Frappe v16 source; re-check on the target bench.
+4. **Agent skills (optional)** — Ship any skills the app wants agents to use at the **repo root**, `apps/<myapp>/skills/<name>/SKILL.md` (the app package folder is not part of this path), separate from the `huf/` seed directory. Frappe Flow's Flow Skill sync lists them from that folder (`flow_skill.py`: `frappe.get_app_source_path(app, "skills")`); Frappe's MCP server serves tools only and does not list skills. Huf does not scan `<myapp>/skills`. It loads app skills only through the `huf_skills` hook in the app's `hooks.py`. The hook does **not** take a file path: `function_path` is a dotted path to a function that returns a manifest dict (a wrong value only writes an Error Log entry, so check it). To serve one file to both consumers, add a `manifest()` function that reads the app's root-level `skills/<name>/SKILL.md` and returns the manifest dict:
+   ```python
+   # hooks.py
+   huf_skills = [{"skill_name": "<name>", "function_path": "<myapp>.skills_manifest.manifest"}]
+
+   # <myapp>/skills_manifest.py   (the repo-root skills/ folder sits two levels above this file)
+   import os
+   from huf.ai.skills.importer import _parse_skill_manifest  # internal helper, indicative only
+
+   _SKILL_DIR = os.path.join(os.path.dirname(__file__), "..", "skills", "<name>")
+
+   def manifest() -> dict:
+       m = _parse_skill_manifest(_SKILL_DIR)   # parses SKILL.md frontmatter and body
+       m["name"] = "<name>"                   # keep equal to the hook's skill_name
+       return m
+   ```
+   This is the pattern Huf's own `huf/ai/skills/builtin_knowledge.py` uses for its bundled skill. `_parse_skill_manifest` is an internal helper on `pre-develop` (not a public API): treat the snippet as **indicative**, not a stable contract. Check the signature on the target Huf version, or build the dict by hand (`name`, `description`, `instructions`, plus tools). The importer's `check_folder_name` rule compares the folder name with the frontmatter `name` and warns on a mismatch, so name the folder `skills/<name>/` exactly after `name`. If the helper is missing on the target site, ship the manifest dict by hand and say so in the hand-off. Use spec-valid frontmatter: `name` in lowercase-hyphen form (`^[a-z0-9]+(-[a-z0-9]+)*$`, at most 64 characters, matching the folder name), a required `description` of 1024 characters or fewer, and string-only `metadata` values. Huf's skill importer applies the same rules. Verified against Frappe v16 source; re-check on the target bench.
 
 ### Sync with HUF
 

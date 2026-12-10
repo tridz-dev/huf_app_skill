@@ -7,7 +7,7 @@ Every platform surface a HUF app can use, how to reach it from each app target, 
 - **In-bench** = Target 1: app seeded into a Frappe bench; code runs as the logged-in user (session cookie, CSRF token) and may call whitelisted methods at `/api/method/<dotted.path>`.
 - **External** = Target 2: service calling `/huf/api/v1/*` with header `X-Huf-Api-Key: <key>` (not `Authorization`). A key has scopes and acts as its owner; it can only reduce the owner's authority, never exceed it.
 
-Availability tags: **[available]** works today on the released/integration branch (`pre-develop`); **[pending: PR]** implemented in an unmerged PR or branch, so not on a stock site (check the target site); **[experimental/shadow]** built but off by default or unmerged, not safe to depend on; **[planned]** designed or decided, not built.
+Availability tags: **[available]** works today on the released/integration branch (`pre-develop`); **[pending: PR]** implemented in an unmerged PR or branch, so not on a stock site (check the target site); **[pending: release]** merged on the `pre-develop` integration branch but not yet on the released branch (`github/develop`), so a stock site lacks it until the next release (check the target site's version); **[experimental/shadow]** built but off by default or unmerged, not safe to depend on; **[planned]** designed or decided, not built.
 
 Facts below were read from code and docs, not all executed. Re-verify against the target site before relying on them.
 
@@ -21,7 +21,7 @@ Facts below were read from code and docs, not all executed. Re-verify against th
 | Run status/result | whitelisted status method **[available]** | `GET /runs/{id}` (needs `conversations:read`) **[available]** | no `runs:read` scope yet **[planned]** |
 | Conversations | session **[available]** | `conversations:read/write` **[available]**, owner-only | |
 | Triggers/automations | seed `huf/triggers/*.json` **[available]**; automation API whitelisted | none **[planned]** | |
-| Skills | `huf_skills` hook **[available]** | `GET /catalogue/skills`, `skills:read` **[available]** (list only) | MCP-hosted skills: see §2.3 and `knowledge-and-skills.md` §4.1 |
+| Skills | `huf_skills` hook **[available]** | `GET /huf/api/v1/skills` and `/skills/{skill_id}`, `skills:read` **[pending: release]** (read-only list/get) | MCP-hosted skills: see §2.3 and `knowledge-and-skills.md` §4.1 |
 | Data tables | `exposed_tables`, `set_table_agent_access` **[available]** | none **[planned]** (`tables:*` planned) | |
 | Knowledge | seed `huf/knowledge/*.json`; `knowledge_search` **[available]** | none **[planned]** | |
 | Flows | whitelisted `run_flow` etc. **[available]** | none **[planned]** | |
@@ -72,7 +72,7 @@ huf_skills = [{"skill_name": "workspace_ops",
                "function_path": "myapp.skills.workspace_ops.manifest"}]
 ```
 `manifest()` returns the skill definition (name, title, instructions, tools, and so on). Skills are marked `source_type: App Provided`. A file-based skill for coding agents, or for Frappe Flow at `apps/<myapp>/skills/<name>/SKILL.md`, is a different thing: see `references/execute-target1.md` step 4 and `references/knowledge-and-skills.md` §4.1.
-- **External**: read-only listing `GET /catalogue/skills` with `skills:read` **[available]** (`huf/api/v1/registry.py:345`). Never expose import-from-git to keys.
+- **External**: read-only `GET /huf/api/v1/skills` and `GET /huf/api/v1/skills/{skill_id}` with `skills:read` **[pending: release]** (route table in `huf/api/v1/registry.py`, on `pre-develop`, not yet on the released branch). Never expose import-from-git to keys.
 - **Gotchas**: a skill has no standalone invoke; it works only through an agent that has it attached. Re-sync on migrate overwrites manual edits to provider-owned skills.
 
 ### 2.4 Data tables (`exposed_tables`, `set_table_agent_access`)

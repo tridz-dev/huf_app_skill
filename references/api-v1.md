@@ -4,7 +4,7 @@
 
 Status: **beta**. Verified against the Huf source (router, auth, scopes, endpoint handlers, `Huf API Key` doctype). Only the routes in "Implemented routes" exist today. Everything under "Planned platform API" is **[planned]** and not callable. There are no backward-compatibility guarantees while Huf is in beta.
 
-Availability tags: **[available]** works today; **[planned]** designed or decided, not built (see `platform-surfaces.md` for the full legend).
+Availability tags: **[available]** works today; **[pending: release]** merged on `pre-develop` but not yet on the released branch; **[planned]** designed or decided, not built (see `platform-surfaces.md` for the full legend).
 
 Base URL: your Huf site, e.g. `https://huf.example.com`. All routes live under `/huf/api/v1/`.
 
@@ -123,7 +123,8 @@ print(run["output"])
 Everything below is **[planned]** (from the platform plan; subject to change). Do not generate code that calls it.
 
 - **[planned] Generic gateway routes** `/gateways/{id}/...` (not per-provider routes like `/whatsapp/*`), driven by adapter capabilities: gateway list/get with capability flags, threads, messages (list/send), templates (only where the adapter supports templates; otherwise `capability_not_supported`). Typed errors such as `window_closed` for provider service windows.
-- **[planned] New scopes**: `runs:read` (split from `conversations:read`), `gateways:read`, `gateways:send`, `gateways:templates:write`, `gateways:access`, `gateways:write`, `tables:read/write/schema`, `skills:read`, `knowledge:read/write`, `flows:read/run`, `decisions:read/run`, `memory:read/write`, `automations:*`, `artifacts:read`, `events:subscribe`. `files:*`, `voice:use`, `ocr:use` get endpoints later.
+- **[planned] New scopes**: `runs:read` (split from `conversations:read`), `gateways:read`, `gateways:send`, `gateways:templates:write`, `gateways:access`, `gateways:write`, `tables:read/write/schema`, `knowledge:read/write`, `flows:read/run`, `decisions:read/run`, `memory:read/write`, `automations:*`, `artifacts:read`, `events:subscribe`. `files:*`, `voice:use`, `ocr:use` get endpoints later.
+- **[pending: release] Skills catalogue**: `GET /skills` and `GET /skills/{skill_id}` with scope `skills:read` (read-only; in `huf/api/v1/registry.py` on `pre-develop`, not on the released branch). Do not generate code that calls it unless the target site has it; check first.
 - **[planned] Approvals**: `approvals:read` and `approvals:decide`. Planned: keys may approve, via the separate `approvals:decide` scope (never in defaults or presets, must be minted explicitly), honouring the key's agent restriction and the owner's own authority, and every decision audited with `decided_via = api_key:<key id>`.
 - **[planned] Inbound events**: an event stream (SSE with cursor replay) and signed webhook subscriptions for inbound gateway messages and run events.
 - **[planned] Per-key gateway restriction**, alongside the existing agent restriction, plus table/other resource restrictions.

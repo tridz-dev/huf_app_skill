@@ -14,7 +14,7 @@ Present the plan explicitly and wait for go-ahead before executing.
 - `conversations:read` — conversations, messages, and `GET /runs/{id}`
 - `conversations:write` — `POST /conversations`
 
-Reserved (can be minted, but **no endpoints enforce or serve them yet**): `files:read`, `files:write`, `voice:use`, `ocr:use`. Do not plan a Target 2 app around file, voice or OCR calls; say so and offer an in-HUF (Target 1) agent that handles them. Everything else (gateway routes, tables, skills, knowledge, flows, decisions, approvals, events, new scopes) is **[planned]** — not callable.
+Reserved (can be minted, but **no endpoints enforce or serve them yet**): `files:read`, `files:write`, `voice:use`, `ocr:use`. Do not plan a Target 2 app around file, voice or OCR calls; say so and offer an in-HUF (Target 1) agent that handles them. The read-only skills catalogue (`GET /skills`, scope `skills:read`) is **[pending: release]**: on `pre-develop` but not on the released branch, so check the target site before relying on it. Everything else (gateway routes, tables, knowledge, flows, decisions, approvals, events, new scopes) is **[planned]** — not callable.
 
 List only the scopes the app actually needs. Approvals: `approvals:decide` for keys is **[planned]**; an external app cannot resume a paused run today.
 

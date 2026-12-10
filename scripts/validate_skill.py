@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Read-only check of this skill's SKILL.md frontmatter and file citations.
 
-Stdlib only (no PyYAML). Checks:
+Frontmatter is parsed with PyYAML (`yaml.safe_load`, YAML 1.1, the same parser Huf's
+skill importer uses) when it is importable, so values such as `yes`, dates and numbers
+are typed exactly as Huf will see them. Without PyYAML a stdlib line parser is used
+instead (less exact; CI installs PyYAML). The parser used is printed. Checks:
   - frontmatter name: lowercase-hyphen, at most 64 characters
-  - frontmatter description: 1 to 1024 characters
+  - frontmatter description: a string, non-blank after strip, at most 1024 characters
+  - compatibility (when present): a string of at most 500 characters
   - only allowed top-level frontmatter keys
-  - metadata values are strings
+  - metadata is a mapping whose keys and values are strings
   - SKILL.md is under 500 lines
   - every cited references/ or templates/ path exists
 
@@ -45,34 +49,74 @@ def unquote(value: str) -> str:
     return value
 
 
+def strip_comment(value: str) -> str:
+    """Drop a trailing ' # comment' from an unquoted scalar (YAML comment rule)."""
+    value = value.strip()
+    if value[:1] in ("\"", "'"):
+        return value
+    return re.split(r"\s+#", value, maxsplit=1)[0].strip()
+
+
+_NON_STRING_RE = re.compile(
+    r"[-+]?(\d[\d_]*)(\.\d*)?([eE][-+]?\d+)?"  # int / float
+    r"|0x[0-9a-fA-F_]+|0o?[0-7_]+"  # hex / octal
+    r"|\d{4}-\d\d?-\d\d?([Tt ].*)?"  # date / timestamp
+    r"|[-+]?\.(inf|nan)"  # YAML 1.1 floats
+    r"|yes|no|on|off|true|false|null|~",  # YAML 1.1 bool / null
+    re.IGNORECASE,
+)
+
+
 def looks_non_string(raw: str) -> bool:
-    """True for an unquoted value that YAML would read as a non-string."""
-    value = raw.strip()
+    """True for an unquoted value that YAML 1.1 would read as a non-string."""
+    value = strip_comment(raw)
     if value == "" or value[0] in "[{&*!|>":
         return True
     if value[0] in "\"'":
         return False
-    return bool(re.fullmatch(r"-?\d+(\.\d+)?|true|false|null|~", value, re.IGNORECASE))
+    return bool(_NON_STRING_RE.fullmatch(value))
 
 
-def parse_frontmatter(text: str, errors: list) -> dict:
-    """Return {'keys': {top_key: value}, 'metadata': {k: raw}, 'description_text': str}."""
+def split_frontmatter(text: str, errors: list):
+    """Return the frontmatter lines (between the two '---' lines), or None."""
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
         errors.append("SKILL.md must start with a '---' frontmatter line")
-        return {}
-    end = None
+        return None
     for idx in range(1, len(lines)):
         if lines[idx].strip() == "---":
-            end = idx
-            break
-    if end is None:
-        errors.append("SKILL.md frontmatter is not closed with '---'")
-        return {}
+            return lines[1:idx]
+    errors.append("SKILL.md frontmatter is not closed with '---'")
+    return None
 
-    front = lines[1:end]
-    keys = {}
-    metadata = {}
+
+def load_with_pyyaml(front: list, errors: list):
+    import yaml
+
+    try:
+        data = yaml.safe_load("\n".join(front))
+    except yaml.YAMLError as exc:
+        errors.append(f"frontmatter is not valid YAML: {str(exc).splitlines()[0]}")
+        return None
+    if not isinstance(data, dict):
+        errors.append("frontmatter must be a YAML mapping")
+        return None
+    return data
+
+
+def flow_mapping(raw: str) -> dict:
+    """Crude parse of a one-line '{a: b, c: d}' mapping for the fallback parser."""
+    result = {}
+    for item in raw.strip().strip("{}").split(","):
+        if ":" in item:
+            key, _, value = item.partition(":")
+            result[key.strip()] = None if looks_non_string(value) else unquote(value)
+    return result
+
+
+def load_with_fallback(front: list, errors: list):
+    """Stdlib line parser. Values that YAML would not read as strings load as None."""
+    data = {}
     current = None
     for line in front:
         if not line.strip() or line.lstrip().startswith("#"):
@@ -84,45 +128,97 @@ def parse_frontmatter(text: str, errors: list) -> dict:
                 current = None
                 continue
             current = match.group(1)
-            value = match.group(2)
-            keys[current] = value
-            if current not in ALLOWED_KEYS:
-                errors.append(f"frontmatter key '{current}' is not allowed")
+            raw = match.group(2)
+            if current == "metadata" and raw.strip().startswith("{"):
+                data[current] = flow_mapping(raw)
+            elif current == "metadata" and not strip_comment(raw):
+                data[current] = {}
+            else:
+                data[current] = unquote(strip_comment(raw))
             continue
-        # Indented line: a continuation of the current top-level key.
         if current == "metadata":
             child = META_KEY_RE.match(line)
             if not child:
                 errors.append(f"unparseable metadata line: {line!r}")
                 continue
-            if looks_non_string(child.group(2)):
-                errors.append(f"metadata value for '{child.group(1)}' must be a string")
-            else:
-                metadata[child.group(1)] = unquote(child.group(2))
+            raw = child.group(2)
+            data["metadata"][child.group(1)] = (
+                None if looks_non_string(raw) else unquote(strip_comment(raw))
+            )
+        elif isinstance(data.get(current), dict):
+            continue
+        elif current is not None and data.get(current) == "" and META_KEY_RE.match(line):
+            data[current] = {}  # indented 'key: value' under a scalar key: a mapping
         elif current is not None:
-            keys[current] = (keys.get(current, "") + " " + line.strip()).strip()
+            data[current] = (str(data.get(current, "")) + " " + line.strip()).strip()
+    return data
 
-    return {"keys": keys, "metadata": metadata}
+
+def parser_available() -> bool:
+    try:
+        import yaml  # noqa: F401
+    except ImportError:
+        return False
+    return True
 
 
-def check_name(keys: dict, errors: list) -> None:
-    if "name" not in keys:
+def check_frontmatter(text: str, errors: list, use_pyyaml=None) -> str:
+    """Parse and check SKILL.md frontmatter. Return the parser name used."""
+    if use_pyyaml is None:
+        use_pyyaml = parser_available()
+    parser = "pyyaml" if use_pyyaml else "fallback (stdlib line parser)"
+    front = split_frontmatter(text, errors)
+    if front is None:
+        return parser
+    data = load_with_pyyaml(front, errors) if use_pyyaml else load_with_fallback(front, errors)
+    if data is not None:
+        check_fields(data, errors)
+    return parser
+
+
+def check_fields(data: dict, errors: list) -> None:
+    for key in data:
+        if key not in ALLOWED_KEYS:
+            errors.append(f"frontmatter key '{key}' is not allowed")
+
+    name = data.get("name")
+    if "name" not in data:
         errors.append("frontmatter 'name' is missing")
-        return
-    name = unquote(keys["name"])
-    if len(name) > 64:
-        errors.append(f"name '{name}' is {len(name)} characters; the limit is 64")
-    if not NAME_RE.match(name):
-        errors.append(f"name '{name}' must match ^[a-z0-9]+(-[a-z0-9]+)*$")
+    elif not isinstance(name, str):
+        errors.append(f"name must be a string, not {type(name).__name__}")
+    else:
+        if len(name) > 64:
+            errors.append(f"name '{name}' is {len(name)} characters; the limit is 64")
+        if not NAME_RE.fullmatch(name):
+            errors.append(f"name '{name}' must match ^[a-z0-9]+(-[a-z0-9]+)*$")
 
-
-def check_description(keys: dict, errors: list) -> None:
-    if "description" not in keys:
+    description = data.get("description")
+    if "description" not in data:
         errors.append("frontmatter 'description' is missing")
-        return
-    description = unquote(keys["description"])
-    if not 1 <= len(description) <= 1024:
-        errors.append(f"description is {len(description)} characters; it must be 1 to 1024")
+    elif not isinstance(description, str):
+        errors.append(f"description must be a string, not {type(description).__name__}")
+    elif not description.strip():
+        errors.append("description is blank; it must be non-empty after strip")
+    elif len(description) > 1024:
+        errors.append(f"description is {len(description)} characters; the limit is 1024")
+
+    if "compatibility" in data:
+        compat = data["compatibility"]
+        if not isinstance(compat, str):
+            errors.append(f"compatibility must be a string, not {type(compat).__name__}")
+        elif len(compat) > 500:
+            errors.append(f"compatibility is {len(compat)} characters; the limit is 500")
+
+    if "metadata" in data:
+        metadata = data["metadata"]
+        if not isinstance(metadata, dict):
+            errors.append(f"metadata must be a mapping, not {type(metadata).__name__}")
+        else:
+            for key, value in metadata.items():
+                if not isinstance(key, str):
+                    errors.append(f"metadata key {key!r} must be a string")
+                if not isinstance(value, str):
+                    errors.append(f"metadata value for '{key}' must be a string")
 
 
 def is_citation(text: str, match: re.Match) -> bool:
@@ -163,10 +259,8 @@ def main(argv: list) -> int:
 
     text = skill_md.read_text(encoding="utf-8")
     errors: list = []
-    parsed = parse_frontmatter(text, errors)
-    keys = parsed.get("keys", {})
-    check_name(keys, errors)
-    check_description(keys, errors)
+    parser = check_frontmatter(text, errors)
+    print(f"validate_skill: frontmatter parser: {parser}")
 
     line_count = len(text.splitlines())
     if line_count >= 500:
@@ -179,7 +273,7 @@ def main(argv: list) -> int:
     if errors:
         print(f"validate_skill: {len(errors)} problem(s) in {root}")
         return 1
-    print(f"validate_skill: ok ({root}, name={unquote(keys['name'])}, {line_count} lines)")
+    print(f"validate_skill: ok ({root}, {line_count} lines)")
     return 0
 
 

@@ -48,7 +48,7 @@ Ask the user the following questions. Use bench detection only to pre-fill a sug
 
 ### Availability tags
 
-Every capability in `references/` carries a tag. **[available]** works today on the released branch; **[pending: PR]** exists only in an unmerged PR/branch (e.g. the WhatsApp bridge, `tridz-dev/huf` PR #806); **[experimental/shadow]** built but off by default or unmerged; **[planned]** designed, not built.
+Every capability in `references/` carries a tag. **[available]** works today on the released branch; **[pending: PR]** exists only in an unmerged PR/branch (e.g. the WhatsApp bridge, `tridz-dev/huf` PR #806); **[pending: release]** merged on `pre-develop` but not on the released branch yet; **[experimental/shadow]** built but off by default or unmerged; **[planned]** designed, not built.
 
 - Never plan on a **[planned]**, **[pending]** or **[experimental]** capability without telling the user, and offer the supported alternative the reference gives (e.g. a normal Agent with structured output instead of JEV).
 - Never seed gateways, `Integration Settings`, credentials, secrets, sender ids or phone numbers. The app ships the target Agent/Flow; the installer creates and enables the Gateway.
@@ -81,7 +81,7 @@ The plan lists:
 ### Target 2 (Calls HUF API)
 
 The plan lists:
-- **API scopes**: only those the app needs. Enforced today: `agents:read`, `agents:run`, `conversations:read`, `conversations:write`. `files:*`, `voice:use`, `ocr:use` can be minted but nothing serves them: offer a Target 1 agent instead. Everything else is **[planned]**. Table and routes: `references/api-v1.md`.
+- **API scopes**: only those the app needs. Enforced today: `agents:read`, `agents:run`, `conversations:read`, `conversations:write`. `files:*`, `voice:use`, `ocr:use` can be minted but nothing serves them: offer a Target 1 agent instead. `skills:read` (read-only skills catalogue) is **[pending: release]**: on `pre-develop`, not on the released branch. Everything else is **[planned]**. Table and routes: `references/api-v1.md`.
 - **Auth**: send `X-Huf-Api-Key` (never `Authorization: Bearer`). Ask whether the key should be restricted to one agent (narrower, safer for production).
 - **Client outline**: real endpoints only, from `references/api-v1.md`; `templates/target2/client.py` is the reference implementation.
 
