@@ -19,6 +19,18 @@ if [ -z "$NAME" ]; then
   exit 1
 fi
 
+# NAME becomes a path component (ln -s and rm below), so check it before any
+# filesystem change. Same rule as scripts/validate_skill.py: lowercase letters
+# and digits in single-hyphen-separated runs, at most 64 characters. This
+# rejects slashes, dots, whitespace, and leading, trailing or doubled hyphens.
+NAME_RE='^[a-z0-9]+(-[a-z0-9]+)*$'
+if [ "${#NAME}" -gt 64 ] || ! [[ "$NAME" =~ $NAME_RE ]]; then
+  echo "error: frontmatter name '$NAME' in $SRC/SKILL.md is not a valid skill name" >&2
+  echo "       it must be at most 64 characters, lowercase letters, digits and single hyphens" >&2
+  echo "       (no slashes, dots, spaces, or leading/trailing/double hyphens). Nothing was linked." >&2
+  exit 1
+fi
+
 TARGETS=(
   "$HOME/.claude/skills"                 # Claude Code
   "$HOME/.codex/skills"                  # Codex CLI (default CODEX_HOME)

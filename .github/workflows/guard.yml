@@ -32,6 +32,8 @@ jobs:
           exit $missing
       - name: Install PyYAML (the parser Huf's skill importer uses)
         run: pip install pyyaml
+      - name: Install script rejects hostile skill names
+        run: bash scripts/test_install.sh
       - name: Validator self-test
         run: python3 -m unittest scripts/test_validate_skill.py
       - name: SKILL.md frontmatter, size and citations are valid
