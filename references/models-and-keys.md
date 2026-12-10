@@ -1,6 +1,8 @@
 # Models and keys for media (STT, TTS, image generation)
 
-Read when setting `stt_model`, `tts_model`, `image_generation_model`, or when a media step fails with a key, 404 or modality error.
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
+Read when choosing the Agent's model/provider (Plan time, see the last section), setting `stt_model`, `tts_model`, `image_generation_model`, or when a media step fails with a key, 404 or modality error.
 
 ## 1. Each model uses its own provider's key
 
@@ -122,3 +124,19 @@ From **AI Provider** you may read `provider_name`, `provider_brand`, `is_local_l
 | Gateway/WhatsApp/Telegram secrets, pgvector password | Owner in the UI | Never write or print; `stash_secret` is gateway-only and needs owner approval |
 
 Missing-key errors name the provider; the fix is always "owner enters the key on that AI Provider document".
+
+## Model & Provider Suggestion (v1) — used at Plan time
+
+Read this when SKILL.md Step 2 asks you to pick the Agent's model/provider. It was moved here from SKILL.md unchanged.
+
+Do not recommend blind. Instead:
+
+1. **Call live endpoints** — Query the user's HUF instance:
+   - `GET /api/resource/AI Provider` — list available providers
+   - `GET /api/resource/AI Model` — list available models (filter by provider if desired)
+
+2. **Present a pick-list** — Show the user what's actually configured on their site, with enough detail (provider name, model name, context window, cost per token if available) for them to make an informed choice.
+
+3. **Do not hardcode defaults** — Do not assume "use Claude" or "use GPT-4" or "use Llama". A model that doesn't exist on their site will only cause the agent to fail on its first turn.
+
+4. **Do not build opinionated suggestions** — Do not attempt to recommend "use Model X for this kind of app" or "use Provider Y for production". That's deferred to v2. Keep this v1 simple: show what exists, let the user choose.

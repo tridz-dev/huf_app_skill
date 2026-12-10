@@ -1,5 +1,7 @@
 # HUF Platform Surfaces Reference
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 Every platform surface a HUF app can use, how to reach it from each app target, and whether it works today.
 
 - **In-bench** = Target 1: app seeded into a Frappe bench; code runs as the logged-in user (session cookie, CSRF token) and may call whitelisted methods at `/api/method/<dotted.path>`.

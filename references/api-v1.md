@@ -1,5 +1,7 @@
 # Huf external API v1 (`/huf/api/v1`)
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 Status: **beta**. Verified against the Huf source (router, auth, scopes, endpoint handlers, `Huf API Key` doctype). Only the routes in "Implemented routes" exist today. Everything under "Planned platform API" is **[planned]** and not callable. There are no backward-compatibility guarantees while Huf is in beta.
 
 Availability tags: **[available]** works today; **[planned]** designed or decided, not built (see `platform-surfaces.md` for the full legend).

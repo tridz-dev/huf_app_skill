@@ -1,5 +1,7 @@
 # Audio and media (WhatsApp and web chat)
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 Read when the agent must understand images, PDFs or voice notes, or produce images, speech or voice notes.
 All names below were confirmed in Huf `pre-develop` (`huf/ai/...`). Model choice and API keys: `models-and-keys.md`.
 

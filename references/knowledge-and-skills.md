@@ -1,5 +1,7 @@
 # Knowledge, skills and prompt versions
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 Read when the agent needs grounding documents, an app-provided skill, or a prompt that can be versioned.
 
 Availability: **[available]** on the build read for this page. Everything is **Indicative: verify against the target build at build time** (field lists, option values, function signatures). Surfaces not repeated here (skills hook, data tables) are in `references/platform-surfaces.md`.

@@ -1,5 +1,7 @@
 # Flows: authoring guide for agents (create, validate, publish, run, debug)
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 > Indicative: verify against the target build (`graph_ir.schema.json`, `validate_flow`) at build time. Every table, number, name and string below was read from one Huf branch and can drift.
 
 Read this when you must BUILD a Flow Definition, not just describe one. It is written against the Huf integration

@@ -1,5 +1,7 @@
 # Flows: deterministic (non-LLM) workflows
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 > **PRE-DEVELOP ONLY. This file does not apply to builds that have `huf/ai/flow/`; use `references/flows-authoring.md`.**
 > It describes the older `pre-develop` engine (`huf.ai.flow_api`, `flow_engine`). On any current build the module names, API
 > paths, condition syntax, statuses, approval and cancel behaviour below are wrong or incomplete. Only read on if the target

@@ -1,5 +1,7 @@
 # End-to-end recipes (WhatsApp)
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 Three worked builds. Placeholders in angle brackets: `<SITE_URL>`, `<KEY>:<SECRET>` (API key and secret of a System Manager
 or Huf Manager), `<GATEWAY>`, `<EXEC_USER>`, `<FLOW_ID>`, `<AGENT>`. Gateways, WhatsApp accounts, templates and flows are NOT
 seed folders: create them after sync. Flow authoring and API: `references/flows-authoring.md` (the older `references/flows.md` is pre-develop only); Gateway setup: `references/whatsapp-gateway.md`;
