@@ -51,7 +51,7 @@ Skills reach an agent from three kinds of source. Keep them separate.
 
 - **File-installed.** A coding agent reads skills from its skills folder on disk (`install.sh` in this repo). An app ships skills at the repo root, `apps/<myapp>/skills/<name>/SKILL.md`, for Frappe Flow (`execute-target1.md` step 4). Nothing is fetched at runtime, and the app's `huf_skills` hook makes Huf load the skill through a `manifest()` function that reads that file (see `execute-target1.md` step 4).
 - **MCP-hosted.** An MCP server can publish skills as `skill://` resources (SEP-2640). Figma does this, for example `skill://figma/figma-use/SKILL.md`. The harness reads them from the server, so there is nothing to install. `install.sh` does not touch them.
-- **Huf imports MCP skills [pending: PR].** A Huf site can import skills from a connected MCP server. Imports arrive as **Draft**, untrusted and origin-labelled. An admin activates them. They are never injected into the prompt. The agent loads one on demand, and the load shows its origin label.
+- **Huf imports MCP skills [pending: PR].** A Huf site can import skills from a connected MCP server. Imports arrive as **Draft**, untrusted and origin-labelled. An admin activates them. Only the skill's name and its description, quoted and capped at 300 characters, enter the system prompt, as `- name [MCP server 'label']: "<description>"` with an untrusted note. The instructions and supporting files stay out of the prompt. The agent loads them on demand through `load_skill`, and the load shows its origin label.
 - **Huf serves its own skills over MCP [planned]** (FU1: `skills/list`, `skills/get`, `resources/read`). Not available today.
 
 Rules that follow:
