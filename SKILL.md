@@ -180,6 +180,8 @@ Before writing any files:
      anything that identifies the builder's own org, private docs, or credentials before writing
      the file — that content must not ship inside an installable app.
 
+4. **Agent skills (optional)** — Also ship any skills the app wants agents to use at `apps/<myapp>/<myapp>/skills/<name>/SKILL.md`, separate from the `huf/` seed directory. Use spec-valid frontmatter: `name` in lowercase-hyphen form (`^[a-z0-9]+(-[a-z0-9]+)*$`, at most 64 characters, matching the folder name), a required `description` of 1024 characters or fewer, and string-only `metadata` values. Frappe v16's MCP server lists skills from this location, and Huf's skill importer applies the same rules.
+
 ### Sync with HUF
 
 1. **Run sync** — Execute `bench --site <site> execute huf.ai.app_seeding.apps_loader.sync_huf_apps` (or point the user to `POST /api/method/huf.ai.apps_api.sync_huf_apps` if no bench is reachable).
