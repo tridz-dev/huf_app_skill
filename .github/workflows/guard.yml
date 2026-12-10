@@ -30,3 +30,5 @@ jobs:
             fi
           done
           exit $missing
+      - name: SKILL.md frontmatter, size and citations are valid
+        run: python3 scripts/validate_skill.py .

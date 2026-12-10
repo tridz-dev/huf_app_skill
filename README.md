@@ -26,6 +26,16 @@ installed):
 ./install.sh
 ```
 
+The skill installs under the name in its `SKILL.md` frontmatter, so the links
+are `~/.claude/skills/huf-app-builder` and so on, whatever this checkout is
+called. If you installed an earlier version, which linked this repo as
+`huf_app_skill`, re-running `./install.sh` removes that old link and creates the
+new one. A real directory under the old name is never touched.
+
+File install stays the default. MCP-served copies of this skill from a HUF site
+are a planned alternative (FU1); until they exist, use `install.sh` or copy the
+directory as described below.
+
 | Harness | Skills root |
 |---|---|
 | Claude Code | `~/.claude/skills/` (or `.claude/skills/` in a project) |
