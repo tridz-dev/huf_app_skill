@@ -91,7 +91,7 @@ The plan lists:
 
 Only after the go-ahead. Read the one file for the chosen target before writing anything:
 - **Target 1** → `references/execute-target1.md` section B: seed directory `apps/<myapp>/<myapp>/huf/` (flat, non-recursive), app_id uniqueness check, manifest and seed JSON from `templates/target1/`, real content only, sync with HUF, post-sync setup for what is not seedable. Never run `bench new-app`.
-- **Target 2** → `references/execute-target2.md` section B: the user mints the key in Developer Settings (you never see or store it), scaffold from `templates/target2/client.py`, read the key from `HUF_API_KEY` only, `.env.example` plus `.env` in `.gitignore`.
+- **Target 2** → `references/execute-target2.md` section B: the user mints the key in Developer Settings (you never see or store it), scaffold from `templates/target2/client.py`, read the key from `HUF_API_KEY` only. Ship `env.example` (the user renames it to `.env.example` when scaffolding) and add `.env` to `.gitignore` using `gitignore.snippet` (the user renames it to `.gitignore`, or appends its line to an existing one).
 
 ## Step 4: Verify & Hand Off
 
@@ -142,4 +142,4 @@ Starting-point JSON schemas and code templates are in this skill's `templates/`;
 | `references/end-to-end-recipes.md` | Full worked builds (triage flow, voice replies, template notification) and known gaps |
 | `references/testing-and-pitfalls.md` | Before verifying, or when something misbehaves (fake graph, live smoke, pitfalls) |
 
-**Templates and scripts:** `templates/target1/` (manifest, agent, prompt, tool, knowledge, trigger and `flow_definition.json.template`, `README.md`, `AGENT_CONFIG_REFERENCE.md`, `examples/whatsapp_triage_flow.json`, `examples/flows/*.json`) and `templates/target2/` (`client.py`, `example_usage.sh`, `SCOPES.md`, `.env.example`, `.gitignore.snippet`) are described file by file in the two execute references. `scripts/validate_agent_seed.py [--huf-repo <huf checkout>] <seed dir or files>` and `scripts/validate_flow_examples.py --huf-repo <huf checkout> <file>` are read-only offline validators.
+**Templates and scripts:** `templates/target1/` (manifest, agent, prompt, tool, knowledge, trigger and `flow_definition.json.template`, `README.md`, `AGENT_CONFIG_REFERENCE.md`, `examples/whatsapp_triage_flow.json`, `examples/flows/*.json`) and `templates/target2/` (`client.py`, `example_usage.sh`, `SCOPES.md`, `env.example`, `gitignore.snippet`; the user renames the last two when scaffolding) are described file by file in the two execute references. `scripts/validate_agent_seed.py [--huf-repo <huf checkout>] <seed dir or files>` and `scripts/validate_flow_examples.py --huf-repo <huf checkout> <file>` are read-only offline validators.

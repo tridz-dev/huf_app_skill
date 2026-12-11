@@ -20,6 +20,12 @@ jobs:
             echo "::error::AGENTS.md is $lines lines — it should be a short pointer to SKILL.md, not a copy of its body. If SKILL.md changed, update AGENTS.md's pointer text only, don't re-paste the body."
             exit 1
           fi
+      - name: Frappe MCP skills claims name the version
+        run: |
+          if grep -rniE 'serves tools only|does not list skills' SKILL.md references | grep -v '16\.6'; then
+            echo "::error::A line says Frappe's MCP server serves tools only or does not list skills, with no version. Frappe v16.64.0 and later serve skills; qualify the line with the version (for example 'v16.63 and earlier')."
+            exit 1
+          fi
       - name: Every templates/... path cited in SKILL.md exists
         run: |
           missing=0

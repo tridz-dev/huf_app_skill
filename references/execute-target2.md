@@ -48,7 +48,7 @@ List only the scopes the app actually needs. Approvals: `approvals:decide` for k
    - API method calls matching the app's planned workflow
 3. **Environment variable setup**:
    - Client code MUST read the key from the environment variable `HUF_API_KEY`, never from a literal string or committed config file.
-   - Emit `.env.example` with `HUF_API_KEY=` (empty placeholder).
+   - Emit `.env.example` with `HUF_API_KEY=` (empty placeholder). The shipped template is `templates/target2/env.example`; rename it to `.env.example` when scaffolding, since hidden files are skipped by Frappe-served skills.
    - Ensure `.env` is in `.gitignore`.
 
 ### Never
@@ -62,5 +62,5 @@ List only the scopes the app actually needs. Approvals: `approvals:decide` for k
 - `client.py` — Python HTTP client (ping/me/agents/conversations/responses/runs)
 - `example_usage.sh` — curl examples, all using `$HUF_API_KEY`
 - `SCOPES.md` — scope reference and key-handling notes
-- `.env.example` — environment variable template (empty value)
-- `.gitignore.snippet` — the `.env` line to add to the app's `.gitignore`
+- `env.example` — environment variable template (empty value); the user renames it to `.env.example` when scaffolding
+- `gitignore.snippet` — the `.env` line to add to the app's `.gitignore`; the user renames it to `.gitignore` or appends the line to an existing one
