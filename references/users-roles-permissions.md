@@ -1,5 +1,7 @@
 # Users, roles and permissions
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 Read when the app needs specific people or roles to use it, or when a step would change who can do what.
 
 Availability: the capability model and the APIs below are **[available]** on the integration branch read for this page (`huf-flowfix`, branch `fix/flow-ui-schema-alignment`). Everything here is **Indicative: verify against the target build at build time** (`huf/permissions.py`, `huf/ai/permissions_api.py`).

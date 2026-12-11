@@ -1,5 +1,7 @@
 # Gateways and WhatsApp (reference)
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 Read this when the app needs an external messaging channel (WhatsApp, Telegram, Slack, Email, ...) to reach an Agent or Flow, or to send messages out. Apply only to Target 1 (seeded inside a bench); a Target 2 app talks to HUF over REST and does not configure Gateways.
 
 Availability tags: **[available]** works today on the released/integration branch (`pre-develop`); **[pending: PR]** implemented in an unmerged PR or branch, so not on a stock site (check the target site); **[experimental/shadow]** built but off by default or unmerged, not safe to depend on; **[planned]** designed or decided, not built. In this file, **[pending: tridz-dev/huf PR #806]** is the WhatsApp bridge, templates, management API and drafts.

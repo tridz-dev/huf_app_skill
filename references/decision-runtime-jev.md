@@ -1,5 +1,7 @@
 # Decision Runtime and JEV (Jev) for App Builders
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 Read this when Step 1 shows the app wants fast routing, classification, filtering or
 yes/no gating inside an agent, flow or automation (for example "pick which tool", "is this
 ticket urgent", "which branch").

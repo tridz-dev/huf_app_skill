@@ -1,5 +1,7 @@
 # Testing and pitfalls (Huf gateways, WhatsApp first)
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 Read this before you build or change a Gateway, flow or agent tool and need to prove it works.
 `R` = the Huf repo checkout (branch `pre-develop` or later). Never put tokens, app secrets or real
 phone numbers in files, chat or logs. Use placeholders: `<site>`, `<gateway>`, `<phone_id>`.

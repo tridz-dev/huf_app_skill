@@ -1,5 +1,7 @@
 # WhatsApp Gateway on HUF
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 
 Availability: bridge mode, templates, drafts, management API and agent-tool flags are **[pending: tridz-dev/huf PR #806]** per [gateways-and-whatsapp.md](gateways-and-whatsapp.md); direct-mode Graph sends and Gateway admission are **[available]**. Verified against the `huf-whatsapp-harden` branch, so confirm on the target site. Summary and decision questions: [gateways-and-whatsapp.md](gateways-and-whatsapp.md).
 

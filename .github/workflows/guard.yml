@@ -20,13 +20,33 @@ jobs:
             echo "::error::AGENTS.md is $lines lines — it should be a short pointer to SKILL.md, not a copy of its body. If SKILL.md changed, update AGENTS.md's pointer text only, don't re-paste the body."
             exit 1
           fi
-      - name: Every templates/... path cited in SKILL.md exists
+      - name: Frappe MCP skills claims name the version
+        run: |
+          if grep -rniE 'serves tools only|does not list skills' SKILL.md references | grep -v '16\.6'; then
+            echo "::error::A line says Frappe's MCP server serves tools only or does not list skills, with no version. Frappe v16.64.0 and later serve skills; qualify the line with the version (for example 'v16.63 and earlier')."
+            exit 1
+          fi
+      - name: Every templates/... path cited in SKILL.md and references/ exists
         run: |
           missing=0
-          for path in $(grep -oE 'templates/[A-Za-z0-9_./-]+' SKILL.md | sort -u); do
+          for path in $(grep -rhoE 'templates/target[12]/[A-Za-z0-9_./-]*' SKILL.md references | sort -u); do
             if [ ! -e "$path" ]; then
-              echo "::error::SKILL.md references '$path' which doesn't exist in the repo."
+              echo "::error::SKILL.md or references/ cites '$path' which doesn't exist in the repo."
               missing=1
             fi
           done
           exit $missing
+      - name: Install PyYAML (the parser Huf's skill importer uses)
+        run: pip install pyyaml
+      - name: Install script rejects hostile skill names
+        run: bash scripts/test_install.sh
+      - name: Validator self-test
+        run: python3 -m unittest scripts/test_validate_skill.py
+      - name: SKILL.md frontmatter, size and citations are valid
+        run: python3 scripts/validate_skill.py .
+      - name: .huf-source is a 40-hex Huf commit SHA
+        run: |
+          if ! grep -qxE '[0-9a-f]{40}' .huf-source || [ "$(wc -l < .huf-source)" -ne 1 ]; then
+            echo "::error::.huf-source must hold exactly one 40-character hex Huf commit SHA. Run scripts/sync_from_huf.sh to regenerate it."
+            exit 1
+          fi

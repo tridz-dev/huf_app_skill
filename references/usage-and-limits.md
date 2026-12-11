@@ -1,5 +1,7 @@
 # Usage and limits
 
+> Part of the huf-app-builder skill: read `SKILL.md` first (it routes you here).
+
 Read when the owner asks how much the app may spend, how long a run may go, or where cost shows up.
 
 Availability: **[available]** on the build read for this page, but every item is marked **[verify]**: confirm field names, defaults and function signatures on the target build before you rely on them. Changing any limit is an owner decision (SKILL.md Hard Constraints).
