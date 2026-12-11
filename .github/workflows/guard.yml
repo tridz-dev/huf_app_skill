@@ -26,12 +26,12 @@ jobs:
             echo "::error::A line says Frappe's MCP server serves tools only or does not list skills, with no version. Frappe v16.64.0 and later serve skills; qualify the line with the version (for example 'v16.63 and earlier')."
             exit 1
           fi
-      - name: Every templates/... path cited in SKILL.md exists
+      - name: Every templates/... path cited in SKILL.md and references/ exists
         run: |
           missing=0
-          for path in $(grep -oE 'templates/[A-Za-z0-9_./-]+' SKILL.md | sort -u); do
+          for path in $(grep -rhoE 'templates/target[12]/[A-Za-z0-9_./-]*' SKILL.md references | sort -u); do
             if [ ! -e "$path" ]; then
-              echo "::error::SKILL.md references '$path' which doesn't exist in the repo."
+              echo "::error::SKILL.md or references/ cites '$path' which doesn't exist in the repo."
               missing=1
             fi
           done

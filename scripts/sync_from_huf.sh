@@ -56,5 +56,5 @@ cp "$SRC/scripts/validate_flow_examples.py" "$REPO/scripts/validate_flow_example
 
 printf '%s\n' "$HUF_SHA" > "$REPO/.huf-source"
 
-(cd "$REPO" && python3 scripts/validate_skill.py .)
+(cd "$REPO" && python3 -B scripts/validate_skill.py .)
 echo "synced huf-app-builder from $HUF_SHA"
