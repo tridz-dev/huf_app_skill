@@ -12,6 +12,25 @@ of you figuring out the manifest format, the seed file layout, or the API
 auth headers from scratch, the agent asks a few questions, shows you a plan,
 and then writes the files.
 
+## Source of truth
+
+The source of this skill is the Huf repo, at `skills/huf-app-builder/`. Edit
+it there, not here. The skill describes Huf's APIs, so skill and API changes
+land in one Huf commit.
+
+This repo is a mirror. The files in it (`SKILL.md`, `references/`,
+`templates/`, and the two validators under `scripts/`) are copied from Huf by:
+
+```bash
+bash scripts/sync_from_huf.sh /path/to/huf
+```
+
+The file `.huf-source` records the Huf commit the mirror was synced from. CI
+fails if it is not a 40-character hex SHA. `install.sh` is unchanged, and
+installs from this repo as before. Frappe v16.64.0 and later also serve the
+bundle from a Huf site's installed app as `skill://huf/huf-app-builder/SKILL.md`
+(v16.63 and earlier serve tools only).
+
 ## Using it with your agent
 
 Claude Code, Codex CLI, Cursor, and Kimi Code all natively load skills the

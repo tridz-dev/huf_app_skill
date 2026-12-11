@@ -44,3 +44,9 @@ jobs:
         run: python3 -m unittest scripts/test_validate_skill.py
       - name: SKILL.md frontmatter, size and citations are valid
         run: python3 scripts/validate_skill.py .
+      - name: .huf-source is a 40-hex Huf commit SHA
+        run: |
+          if ! grep -qxE '[0-9a-f]{40}' .huf-source || [ "$(wc -l < .huf-source)" -ne 1 ]; then
+            echo "::error::.huf-source must hold exactly one 40-character hex Huf commit SHA. Run scripts/sync_from_huf.sh to regenerate it."
+            exit 1
+          fi
