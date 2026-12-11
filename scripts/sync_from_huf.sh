@@ -7,7 +7,7 @@
 # <huf-checkout> is a Huf git checkout; the bundle is read from
 # <huf-checkout>/skills/huf-app-builder/. Only these paths are copied:
 #   SKILL.md, references/, templates/,
-#   scripts/validate_agent_seed.py, scripts/validate_flow_examples.py
+#   scripts/validate_agent_seed.py, scripts/validate_flow_examples.py, scripts/check_icons.py
 # Everything else in this repo (install.sh, tests, validators, CI) is left alone.
 # The Huf HEAD SHA is written to .huf-source. The script is idempotent: running
 # it twice on the same Huf commit leaves `git status` unchanged.
@@ -53,6 +53,7 @@ mkdir -p "$REPO/scripts"
 cp "$SRC/SKILL.md" "$REPO/SKILL.md"
 cp "$SRC/scripts/validate_agent_seed.py" "$REPO/scripts/validate_agent_seed.py"
 cp "$SRC/scripts/validate_flow_examples.py" "$REPO/scripts/validate_flow_examples.py"
+cp "$SRC/scripts/check_icons.py" "$REPO/scripts/check_icons.py"
 
 printf '%s\n' "$HUF_SHA" > "$REPO/.huf-source"
 
