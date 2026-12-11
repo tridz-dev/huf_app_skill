@@ -235,6 +235,7 @@ The app seeder imports only prompts, tools, knowledge, agents and triggers. **Ga
 
 1. **Confirm sync** — Verify the app manifest synced and appears in the HUF App list.
 1a. **Check the seed files (after writing seeds, before sync)** — run `scripts/validate_agent_seed.py --huf-repo <huf checkout> <myapp>/huf` (read-only; stdlib only). Without `--huf-repo` only the secret, link and access checks run and the script says so. Fix every `ERROR`; surface `WARN` lines (e.g. `allow_guest`, unresolved model placeholders) to the owner.
+1b. **Icon guard** — if the app ships workspaces, sidebars, DocTypes, reports or desktop icons, follow `references/app-icons.md`. List the sidebar's icons; if any repeat or any is the default, fix before finishing. Run `scripts/check_icons.py` on the sidebar/workspace/DocType JSON.
 2. **Test the agent** — Run one test turn with the agent (via the chat interface or API call). Confirm it responds correctly.
 2a. **If a Flow is part of the plan** — before saving it, run `scripts/validate_flow_examples.py --huf-repo <huf checkout> <flow.json>` (needs `pip install jsonschema` in a clean venv; do not install pip's `frappe` package, it breaks the script; indicative: verify against the target build, `graph_ir.schema.json` and `validate_flow`, at build time); then follow `references/flows-authoring.md` (save as Draft, validate in publish mode, TEST run, ask the owner before publish or any real run). Never put secrets in a flow.
 2b. **If a Gateway/flow was set up** — check gateway health (see `references/whatsapp-gateway.md`), dry-run each Flow Definition with a sample event, then do a live check following `references/testing-and-pitfalls.md` (fake graph, then `tools/wa_live_smoke.py` on an isolated site). Confirm exactly one reply per inbound event.
@@ -322,6 +323,7 @@ Starting-point JSON schemas and code templates are located in this skill's `temp
   - `examples/whatsapp_triage_flow.json` — working non-LLM triage flow; read when building keyword routing
   - `examples/flows/*.json` — six validated flows (CRM follow-up with approval, ERP order routing, webhook to Sheets, scheduled digest, doc-event reaction, gateway reply)
   - `scripts/validate_agent_seed.py [--huf-repo <huf checkout>] <seed dir or files>` — read-only check of agent/prompt/tool/knowledge/trigger seeds: keys vs doctype JSON, linked seed names, key-like strings, `allow_guest`
+  - `scripts/check_icons.py [--sprite <icons.svg>] <json files>` — fail on missing, duplicate or unknown icons in sidebar/workspace/DocType JSON
   - `scripts/validate_flow_examples.py --huf-repo <huf checkout> <file>` — validate any flow JSON offline against the Huf schema and validator before saving
 
 - **references/** — read only the file the Step 1 answers need
@@ -335,6 +337,7 @@ Starting-point JSON schemas and code templates are located in this skill's `temp
   - `users-roles-permissions.md` — read when the app needs users, roles or capabilities: default roles, owner-run commands, what an agent may and may not do
   - `usage-and-limits.md` — read when the owner cares about cost: run budget, per-agent limits, Agent Run cost, analytics
   - `knowledge-and-skills.md` — read when the agent needs knowledge or skills: SQLite FTS seed, verifying with `test_search`, uploads, prompt versioning
+  - `app-icons.md` — read when the app has workspaces, sidebars, DocTypes, reports or desktop icons: unique Lucide icon rules and fields to set
   - `testing-and-pitfalls.md` — read before verifying or when something misbehaves (fake graph, live smoke, pitfall list)
 
 Reference these when scaffolding; do not invent structures.
